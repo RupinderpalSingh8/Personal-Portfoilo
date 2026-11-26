@@ -16,7 +16,7 @@ export function renderArticle(scene, index) {
 
   const kicker = document.createElement('p')
   kicker.className = 'kicker'
-  kicker.textContent = `${String(index + 1).padStart(2, '0')}  ·  ${scene.kicker}`
+  kicker.textContent = scene.kicker
 
   const heading = document.createElement(index === 0 ? 'h1' : 'h2')
   heading.tabIndex = -1
@@ -44,36 +44,26 @@ export function renderArticle(scene, index) {
     article.append(list)
   }
 
-  if (scene.schools) {
-    const schools = document.createElement('ul')
-    schools.className = 'schools'
-    scene.schools.forEach((school) => {
+  if (scene.stack?.length) {
+    const stack = document.createElement('ul')
+    stack.className = 'stack'
+    stack.setAttribute('aria-label', 'Tools')
+    scene.stack.forEach((tool) => {
       const item = document.createElement('li')
-      const image = document.createElement('img')
-      image.src = school.src
-      image.alt = school.alt
-      image.decoding = 'async'
-      const text = document.createElement('div')
-      const name = document.createElement('strong')
-      name.textContent = school.name
-      const meta = document.createElement('span')
-      meta.textContent = school.meta
-      text.append(name, meta)
-      item.append(image, text)
-      schools.append(item)
+      item.textContent = tool
+      stack.append(item)
     })
-    article.append(schools)
+    article.append(stack)
   }
 
-  if (!scene.schools) {
-    scene.images?.forEach((image) => {
-      const still = document.createElement('img')
-      still.className = 'still'
-      still.src = image.src
-      still.alt = image.alt
-      still.decoding = 'async'
-      article.append(still)
-    })
+  if (scene.repo) {
+    const view = document.createElement('a')
+    view.className = 'repo'
+    view.href = scene.repo
+    view.target = '_blank'
+    view.rel = 'noopener'
+    view.textContent = 'View on GitHub'
+    article.append(view)
   }
 
   if (scene.contact) {

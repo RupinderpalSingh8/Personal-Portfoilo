@@ -146,8 +146,8 @@ document.querySelector('.brand')?.addEventListener('click', (event) => {
 
 skip?.addEventListener('click', (event) => {
   event.preventDefault()
-  const digits = scenes.findIndex((scene) => scene.id === 'digits')
-  scrollTo(digits === -1 ? 0 : digits, 'smooth', true)
+  const work = scenes.findIndex((scene) => scene.id === 'airllm')
+  scrollTo(work === -1 ? 0 : work, 'smooth', true)
 })
 
 toggle.addEventListener('click', () => {

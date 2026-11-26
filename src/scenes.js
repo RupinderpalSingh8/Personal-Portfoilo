@@ -1,21 +1,11 @@
-import hero from '../Assets/hero-banner.jpg'
-import digitsImg from '../Assets/hwd.jpg'
-import bankImg from '../Assets/bank.jpeg'
-import mangonelImg from '../Assets/mangonel.jpeg'
-import buggyImg from '../Assets/buggy.jpeg'
-import ijcs from '../Assets/infant-jesus-convent-school-mohali-logo.jpg'
-import mount from '../Assets/mount .jpg'
-import tiet from '../Assets/Picsart_22-03-11_19-29-27-703.png'
-
 /**
- * Camera order. Facts are taken from the live page only.
+ * Camera order. Facts are taken from the public GitHub repos.
  *
  * Newer work: insert a station in this array (before contact).
  * The path, the reading page, and the station rail all follow this list.
  *
- * Work stations use lines labelled Situation, Constraint, Built, Changed.
- * images: [{ src, alt, matte? }]
- * marker: 'frame' or 'lamp' when a station has no image.
+ * Work stations keep Situation / Constraint / Built / Changed,
+ * a repo link, and the stack of tools that rises from the plate.
  */
 
 export const links = {
@@ -44,229 +34,164 @@ export const links = {
   },
 }
 
+const repo = (name) => `https://github.com/RupinderpalSingh8/${name}`
+
 export const scenes = [
   {
     id: 'arrival',
     nav: 'Arrival',
     kicker: 'TIET, Patiala',
     title: 'Rupinderpal Singh',
-    lede: 'Developer and computer engineer.',
-    hint: 'Scroll to move through the room.',
-    images: [
-      {
-        src: hero,
-        alt: 'Rupinderpal Singh standing outside with his arms crossed.',
-      },
-    ],
+    lede: 'AI Engineer. I measure local runtimes, build retrieval systems, and move events through Kafka.',
+    hint: 'Scroll to move across the table.',
+    stack: ['Python', 'LLMs', 'RAG', 'Kafka'],
   },
   {
-    id: 'record',
-    nav: 'Record',
+    id: 'build',
+    nav: 'Work',
     kicker: 'On this site',
-    title: 'Four projects and an internship.',
-    lede: 'Handwritten digits, a banking database, a precision mangonel, an automated buggy, and computer-vision work at Egis Engineering. Education is listed after the projects and the internship.',
-    images: [],
-    marker: 'frame',
+    title: 'Three kinds of work.',
+    lede: 'Local LLM runtimes measured on real hardware. Retrieval systems that answer from your documents. Kafka pipelines that carry events.',
+    stack: ['Local LLMs', 'RAG', 'Pipelines'],
   },
   {
-    id: 'digits',
-    nav: 'Digits',
+    id: 'airllm',
+    nav: 'AirLLM',
     kicker: 'Project',
-    title: 'Hand Digit Recognition',
+    title: 'AirLLM vs Ollama',
     lines: [
       {
         label: 'Situation',
-        text: 'A large set of handwritten digits, with training samples and testing samples.',
+        text: 'Two ways to run a model locally, and the answer was not obvious on a CPU-only machine.',
       },
       {
         label: 'Constraint',
-        text: 'Recognize hand-drawn digits from 0 to 9.',
+        text: 'No NVIDIA GPU. Qwen3 0.6B on both runtimes.',
       },
       {
         label: 'Built',
-        text: 'A model trained on that set of handwritten digits.',
+        text: 'One short prompt through Ollama and AirLLM, with a single OpenTelemetry trace comparing them.',
       },
       {
         label: 'Changed',
-        text: 'The model recognizes hand-drawn digits from 0 to 9.',
+        text: 'Ollama keeps the quantized model resident; AirLLM loads one transformer layer at a time. On this machine, AirLLM is slower.',
       },
     ],
-    images: [
-      {
-        src: digitsImg,
-        alt: 'Handwritten digits with detection boxes on the left and rows of digits on the right.',
-      },
-    ],
+    repo: repo('air-llm'),
+    stack: ['Python', 'uv', 'Docker', 'Langfuse', 'OpenTelemetry'],
   },
   {
-    id: 'bank',
-    nav: 'Banking',
+    id: 'rag',
+    nav: 'RAG',
     kicker: 'Project',
-    title: 'DBMS Banking Database',
+    title: 'RAG Chatbot',
     lines: [
       {
         label: 'Situation',
-        text: 'Banking data to organize in a relational database.',
+        text: 'Answers needed to come from a document collection, not from the model alone.',
       },
       {
         label: 'Constraint',
-        text: 'Oracle Database, SQL queries, and normalization.',
+        text: 'PDF, TXT, and MD files, chunked and embedded, with Ollama llama3.2 for chat.',
       },
       {
         label: 'Built',
-        text: 'A banking database in relational tables.',
+        text: 'A Streamlit app that uploads documents, embeds the chunks, and answers with retrieval.',
       },
       {
         label: 'Changed',
-        text: 'Hands-on work organizing and managing data in a relational database.',
+        text: 'Questions are answered from the uploaded documents, with sentence-transformers as an embedding fallback and Redis for storage.',
       },
     ],
-    images: [
-      {
-        src: bankImg,
-        alt: 'A banking system form with customer fields and account controls.',
-      },
-    ],
+    repo: repo('RAG_Chatbot'),
+    stack: ['Streamlit', 'LangChain', 'Redis', 'Ollama', 'sentence-transformers'],
   },
   {
-    id: 'mangonel',
-    nav: 'Mangonel',
+    id: 'stream',
+    nav: 'Streaming',
     kicker: 'Project',
-    title: 'Precision Mangonel',
+    title: 'Real-Time Streaming Pipeline',
     lines: [
       {
         label: 'Situation',
-        text: 'A semester-long group project.',
+        text: 'Raw API data arriving continuously, with decisions depending on it.',
       },
       {
         label: 'Constraint',
-        text: 'Computer, electronics, and mechanical work in one build.',
+        text: 'High volume, fault tolerance, and no waiting for a batch job.',
       },
       {
         label: 'Built',
-        text: 'A precision mangonel.',
+        text: 'An end-to-end Kafka pipeline that ingests, processes, and stores events in real time.',
       },
       {
         label: 'Changed',
-        text: 'The group built the mangonel and produced a result.',
+        text: 'Events move from the API into Cassandra through Kafka and Spark, orchestrated by Airflow in Docker.',
       },
     ],
-    images: [
-      {
-        src: mangonelImg,
-        alt: 'A wooden mangonel model with an arm, a sling, and a braced frame.',
-        matte: true,
-      },
-    ],
+    repo: repo('ETE-Real-time-data-streaming'),
+    stack: ['Kafka', 'Spark', 'Cassandra', 'Airflow', 'Docker'],
   },
   {
-    id: 'buggy',
-    nav: 'Buggy',
+    id: 'kafka',
+    nav: 'Food orders',
     kicker: 'Project',
-    title: 'Automated Buggy',
+    title: 'Kafka Food Ordering',
     lines: [
       {
         label: 'Situation',
-        text: 'A semester-long project with three challenges.',
+        text: 'A food-ordering backend where services need to talk without blocking each other.',
       },
       {
         label: 'Constraint',
-        text: 'Move a buggy on a black line, stop at set points, and control it from an online server.',
+        text: 'Services stay decoupled, messages persist, and parts scale on their own.',
       },
       {
         label: 'Built',
-        text: 'An automated buggy.',
+        text: 'An event-driven backend where each service publishes and subscribes through Kafka topics.',
       },
       {
         label: 'Changed',
-        text: 'The project took on the line, the stops, and server control.',
+        text: 'Orders flow asynchronously between services, and new services join by subscribing to the topics they need.',
       },
     ],
-    images: [
-      {
-        src: buggyImg,
-        alt: 'A small round buggy with an exposed circuit board on a marked floor, next to a Thapar University banner.',
-      },
-    ],
+    repo: repo('kafka-food-ordering-system'),
+    stack: ['Kafka', 'Python', 'Microservices'],
   },
   {
-    id: 'egis',
-    nav: 'Egis',
-    kicker: 'Intern, Dec 2022 – Jan 2023',
-    title: 'Egis Engineering',
+    id: 'pdf',
+    nav: 'PDF chat',
+    kicker: 'Project',
+    title: 'Chat with Multiple PDFs',
     lines: [
       {
         label: 'Situation',
-        text: 'An existing computer-vision model, and text in images that had to be written out as data.',
+        text: 'Questions spread across more than one PDF at a time.',
       },
       {
         label: 'Constraint',
-        text: 'OpenCV and TensorFlow.',
+        text: 'Keep the conversation in context while the answers come from the documents.',
       },
       {
         label: 'Built',
-        text: 'Optimization of the existing model, and extraction of text into a CSV file.',
+        text: 'A Streamlit app that chats across several PDFs with conversational memory.',
       },
       {
         label: 'Changed',
-        text: '10 percent accuracy improvement on the existing model. Text data converted to a CSV file for analysis.',
+        text: 'Answers carry the history of the conversation and the content of the uploaded files.',
       },
     ],
-    images: [],
-    marker: 'frame',
-  },
-  {
-    id: 'schools',
-    nav: 'Schools',
-    kicker: 'Education',
-    title: 'Schools',
-    schools: [
-      {
-        src: ijcs,
-        alt: 'Crest of Infant Jesus Convent School.',
-        name: 'Infant Jesus Convent School',
-        meta: 'Mohali, 2017',
-      },
-      {
-        src: mount,
-        alt: 'Crest of Mount Carmel School.',
-        name: 'Mount Carmel School',
-        meta: 'Chandigarh, 2019',
-      },
-      {
-        src: tiet,
-        alt: 'Mark of Thapar Institute of Engineering and Technology.',
-        name: 'TIET, Patiala',
-        meta: '2020–2024',
-      },
-    ],
-    images: [
-      {
-        src: ijcs,
-        alt: 'Crest of Infant Jesus Convent School.',
-        matte: true,
-      },
-      {
-        src: mount,
-        alt: 'Crest of Mount Carmel School.',
-        matte: true,
-      },
-      {
-        src: tiet,
-        alt: 'Mark of Thapar Institute of Engineering and Technology.',
-        matte: true,
-      },
-    ],
+    repo: repo('LLM-Chatbot-RAG'),
+    stack: ['LLaMA 2', 'LangChain', 'Streamlit'],
   },
   {
     id: 'contact',
     nav: 'Contact',
     kicker: 'Reach me',
     title: 'Contact',
-    lede: 'Developer and computer engineer at TIET, Patiala.',
-    closing: 'Developer. Computer engineer.',
-    images: [],
-    marker: 'lamp',
+    lede: 'AI Engineer at TIET, Patiala.',
+    closing: 'Rupinderpal Singh.',
     contact: true,
+    stack: ['Resume', 'LinkedIn', 'GitHub', 'Email'],
   },
 ]

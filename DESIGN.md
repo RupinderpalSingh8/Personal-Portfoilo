@@ -1,29 +1,28 @@
 # Design
 
-Manifesto structure, from Inspo's named page shapes: one sequence of chapters, one text column, type on a solid field. The photographs stay in the room, not in a card grid.
+The Open Atlas. A white sunlit table crossed by a camera. Each project is a pale plate with a thin gold rim; arriving lifts its stack of tools as small tiles. Text lives in HTML beside the scene.
 
 ## Readers
 
-A recruiter moving station by station, or someone who switches to Read and goes straight down the page.
+Recruiters and businesses deciding whether to talk to Rupinderpal Singh. The page is an Experience surface: the work leads from the first viewport.
 
 ## Color
 
-- Ink `#1c3548` for the reading column
-- Void `#0e1a24` for the workshop
-- Gold `#cc8e3c` for the path, frames, and the resume button
-- Gold text `#f0c27a` for labels on ink
-- Paper `#f3efe6` for body text and logo backings
+- Paper `#fdfdfb` for the ground and the page
+- Panel `#ffffff` for the reading column
+- Ink `#1c2a38` for text, softened `#51606c`
+- Gold `#b8862f`, darker `#8a5c1f`, hairline `#e2d5b8`
 
-No purple, no gradient fills, no glass.
+One accent. No dark room, no purple, no gradient fills, no glass.
 
 ## Type
 
-Georgia, roman, for titles. system-ui for everything else. Titles are not italic. Body measure stays inside the column.
+Source Serif 4 for titles, Source Sans 3 for body, both self-hosted from `assets/fonts`. One thought per screen. Display stays under 3rem. Body measure 65–75ch.
 
 ## Shape
 
-Sharp corners. One filled button, the resume. Text sits on ink, never on a photograph.
+Sharp corners, hairline gold edges. One filled action, the resume. Tool stacks are listed as text in Read mode.
 
 ## Motion
 
-Scroll position drives the camera through GSAP ScrollTrigger (`scrub`). The camera and the panels move on transforms and opacity. Pixel ratio is capped. Reduced motion opens the reading layout.
+Scroll drives the camera across the table through GSAP ScrollTrigger (`scrub`). Plates, cards, and shadows carry the depth. Pixel ratio is capped. Reduced motion opens the reading layout.

@@ -1,133 +1,150 @@
 import * as THREE from 'three'
 
-const SPACING = 7
-const INK = 0x0e1a24
+const SPACING = 7.5
+const PAPER = 0xfdfdfb
+const INK = 0x1c2a38
+const GOLD = 0xb8862f
+
+function textSprite(text, { size = 26, weight = 500, color = '#1c2a38' } = {}) {
+  const pad = 14
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  ctx.font = `${weight} ${size}px "Source Sans 3", system-ui, sans-serif`
+  const width = Math.ceil(ctx.measureText(text).width) + pad * 2
+  const height = size + pad * 2
+  const scale = 2
+  canvas.width = width * scale
+  canvas.height = height * scale
+  ctx.scale(scale, scale)
+  ctx.font = `${weight} ${size}px "Source Sans 3", system-ui, sans-serif`
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = color
+  ctx.fillText(text, pad, height / 2)
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  const material = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })
+  const sprite = new THREE.Sprite(material)
+  const ratio = width / height
+  sprite.scale.set(0.36 * ratio, 0.36, 1)
+  return sprite
+}
 
 export function createWorld(canvas, scenes, onPick) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
-    alpha: false,
   })
   renderer.outputColorSpace = THREE.SRGBColorSpace
-  renderer.setClearColor(INK, 1)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.setClearColor(PAPER, 1)
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(INK)
-  scene.fog = new THREE.Fog(INK, 9, 26)
+  scene.background = new THREE.Color(PAPER)
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.08, 80)
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.08, 120)
   const stations = new THREE.Group()
   scene.add(stations)
 
   const owned = []
-  const gold = track(
-    new THREE.MeshStandardMaterial({ color: 0xcc8e3c, metalness: 0.45, roughness: 0.38 }),
+  const plateMat = track(
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.02 }),
   )
-  const plinthMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x1b242e, roughness: 0.9, metalness: 0.04 }),
+  const rimMat = track(
+    new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.35, metalness: 0.5 }),
   )
-  const boardMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x17212b, roughness: 0.88 }),
+  const cardMat = track(
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }),
   )
-  const wallMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x121c27, roughness: 1 }),
-  )
-  const lampMetal = track(
-    new THREE.MeshStandardMaterial({ color: 0x3a2c1d, metalness: 0.55, roughness: 0.42 }),
-  )
-  const shadeMat = track(
-    new THREE.MeshStandardMaterial({
-      color: 0xcc8e3c,
-      emissive: 0xcc8e3c,
-      emissiveIntensity: 0.55,
-      roughness: 0.4,
-      side: THREE.DoubleSide,
-    }),
+  const groundMat = track(
+    new THREE.MeshStandardMaterial({ color: PAPER, roughness: 1 }),
   )
 
-  scene.add(new THREE.AmbientLight(0xf3efe6, 0.38))
-  scene.add(new THREE.HemisphereLight(0xf4efe6, 0x0e1a24, 0.45))
-  const cool = new THREE.DirectionalLight(0x9eb8c9, 0.5)
-  cool.position.set(-4, 5, 6)
-  scene.add(cool)
-
-  const spot = new THREE.SpotLight(0xffd7a1, 3.4, 14, 0.62, 0.55, 1)
-  scene.add(spot)
-  scene.add(spot.target)
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xd9d2c4, 0.9)
+  scene.add(hemi)
+  const sun = new THREE.DirectionalLight(0xfff4e2, 1.4)
+  sun.position.set(-4.5, 8, 5)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.camera.near = 1
+  sun.shadow.camera.far = 30
+  sun.shadow.camera.left = -8
+  sun.shadow.camera.right = 8
+  sun.shadow.camera.top = 8
+  sun.shadow.camera.bottom = -8
+  sun.shadow.bias = -0.0008
+  scene.add(sun)
+  scene.add(sun.target)
+  const fill = new THREE.DirectionalLight(0xdfe8ee, 0.5)
+  fill.position.set(4, 4, 6)
+  scene.add(fill)
 
   const looks = []
   const cams = []
-  const loader = new THREE.TextureLoader()
 
   scenes.forEach((station, index) => {
-    const x = Math.sin(index * 0.48) * 0.4
+    const x = Math.sin(index * 0.5) * 0.55
     const z = -index * SPACING
     const group = new THREE.Group()
     group.position.set(x, 0, z)
     stations.add(group)
-
-    const plinth = new THREE.Mesh(track(new THREE.BoxGeometry(2.5, 0.56, 0.78)), plinthMat)
-    plinth.position.y = 0.28
-    const strip = new THREE.Mesh(track(new THREE.BoxGeometry(1.5, 0.025, 0.03)), gold)
-    strip.position.set(0, 0.27, 0.4)
-    plinth.add(strip)
-    group.add(plinth)
-
-    const mount = new THREE.Group()
-    group.add(mount)
     tag(group, index)
 
-    if (station.marker === 'lamp') addLamp(mount)
-    else if (!station.images?.length) addEmptyFrame(mount)
-    else loadImages(station, mount, plinth, index)
+    const plate = new THREE.Mesh(track(new THREE.BoxGeometry(2.4, 0.16, 1.7)), plateMat)
+    plate.position.y = 0.08
+    plate.castShadow = true
+    plate.receiveShadow = true
+    const rim = new THREE.Mesh(track(new THREE.BoxGeometry(2.5, 0.03, 1.8)), rimMat)
+    rim.position.y = 0.16
+    const inner = new THREE.Mesh(track(new THREE.BoxGeometry(2.34, 0.032, 1.64)), plateMat)
+    inner.position.y = 0.162
+    plate.add(rim, inner)
+    group.add(plate)
 
-    looks.push(new THREE.Vector3(x, 1.42, z))
-    cams.push(new THREE.Vector3(x, 1.42, z + 5.15))
+    if (station.stack?.length) {
+      const count = station.stack.length
+      const gap = 0.34
+      station.stack.forEach((label, tileIndex) => {
+        const card = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.2, 0.05)), cardMat)
+        card.castShadow = true
+        const side = count > 1 ? (tileIndex / (count - 1) - 0.5) : 0
+        card.position.set(side * 1.5, 0.45 + tileIndex * gap, -0.1 - tileIndex * 0.06)
+        card.rotation.x = -0.16
+        card.rotation.y = -side * 0.3
+        const border = new THREE.Mesh(track(new THREE.BoxGeometry(1.19, 0.022, 0.055)), rimMat)
+        border.position.y = 0.11
+        card.add(border)
+        const label3d = textSprite(label)
+        label3d.position.set(0, 0.14, 0.04)
+        card.add(label3d)
+        group.add(card)
+      })
+    }
+
+    looks.push(new THREE.Vector3(x, 0.9, z - 0.2))
+    cams.push(new THREE.Vector3(x, 1.75, z + 4.6))
   })
 
-  const length = (scenes.length - 1) * SPACING + 18
+  const length = (scenes.length - 1) * SPACING + 30
   const midZ = -((scenes.length - 1) * SPACING) / 2
-  const floor = new THREE.Mesh(
-    track(new THREE.PlaneGeometry(16, length)),
-    track(new THREE.MeshStandardMaterial({ color: 0x101920, roughness: 0.94, metalness: 0.04 })),
-  )
-  floor.rotation.x = -Math.PI / 2
-  floor.position.set(0, 0, midZ)
-  scene.add(floor)
+  const ground = new THREE.Mesh(track(new THREE.PlaneGeometry(40, length)), groundMat)
+  ground.rotation.x = -Math.PI / 2
+  ground.position.set(0, 0, midZ)
+  ground.receiveShadow = true
+  scene.add(ground)
 
-  const ceiling = new THREE.Mesh(
-    track(new THREE.PlaneGeometry(16, length)),
-    track(new THREE.MeshStandardMaterial({ color: 0x0c141c, roughness: 1 })),
-  )
-  ceiling.rotation.x = Math.PI / 2
-  ceiling.position.set(0, 4.3, midZ)
-  scene.add(ceiling)
-
-  ;[-5.4, 5.4].forEach((x) => {
-    const wall = new THREE.Mesh(track(new THREE.BoxGeometry(0.28, 4.3, length)), wallMat)
-    wall.position.set(x, 2.15, midZ)
-    scene.add(wall)
-  })
-
-  const ribGeo = track(new THREE.BoxGeometry(0.07, 3.5, 0.07))
-  for (let i = 0; i < scenes.length; i += 1) {
-    ;[-5.15, 5.15].forEach((x) => {
-      const rib = new THREE.Mesh(ribGeo, wallMat)
-      rib.position.set(x, 1.75, -i * SPACING)
-      scene.add(rib)
-    })
-  }
-
-  const floorCurve = new THREE.CatmullRomCurve3(
-    looks.map((point) => new THREE.Vector3(point.x, 0.045, point.z)),
+  const pathCurve = new THREE.CatmullRomCurve3(
+    looks.map((point) => new THREE.Vector3(point.x, 0.02, point.z + 0.5)),
     false,
     'centripetal',
   )
-  scene.add(
-    new THREE.Mesh(track(new THREE.TubeGeometry(floorCurve, 120, 0.02, 5, false)), gold),
+  const path = new THREE.Mesh(
+    track(new THREE.TubeGeometry(pathCurve, 120, 0.014, 5, false)),
+    track(new THREE.MeshStandardMaterial({ color: GOLD, roughness: 0.4, metalness: 0.3 })),
   )
+  scene.add(path)
 
   const cameraCurve = new THREE.CatmullRomCurve3(cams, false, 'centripetal')
   const lookCurve = new THREE.CatmullRomCurve3(looks, false, 'centripetal')
@@ -149,145 +166,14 @@ export function createWorld(canvas, scenes, onPick) {
     })
   }
 
-  function addBorder(parent, width, height) {
-    const t = 0.045
-    const d = 0.05
-    const parts = [
-      [width + t * 2, t, d, 0, height / 2 + t / 2, 0],
-      [width + t * 2, t, d, 0, -height / 2 - t / 2, 0],
-      [t, height, d, -width / 2 - t / 2, 0, 0],
-      [t, height, d, width / 2 + t / 2, 0, 0],
-    ]
-    parts.forEach(([w, h, depth, x, y, z]) => {
-      const piece = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, depth)), gold)
-      piece.position.set(x, y, z)
-      parent.add(piece)
-    })
-  }
-
-  function addEmptyFrame(mount) {
-    const width = 1.45
-    const height = 1.9
-    const holder = new THREE.Group()
-    holder.position.y = 0.64 + height / 2
-    const backing = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(width, height)),
-      track(new THREE.MeshBasicMaterial({ color: 0x101820 })),
-    )
-    backing.position.z = 0.01
-    holder.add(backing)
-    addBorder(holder, width, height)
-    mount.add(holder)
-  }
-
-  function addLamp(mount) {
-    mount.position.y = 0.56
-    const base = new THREE.Mesh(track(new THREE.CylinderGeometry(0.28, 0.32, 0.08, 20)), lampMetal)
-    base.position.y = 0.08
-    const stem = new THREE.Mesh(track(new THREE.CylinderGeometry(0.025, 0.025, 0.62, 10)), lampMetal)
-    stem.position.y = 0.4
-    const shade = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.16, 0.28, 0.28, 20, 1, true)),
-      shadeMat,
-    )
-    shade.position.y = 0.78
-    mount.add(base, stem, shade)
-  }
-
-  function loadImages(station, mount, plinth, index) {
-    const planes = new Array(station.images.length)
-    let pending = station.images.length
-
-    const finish = () => {
-      pending -= 1
-      if (pending > 0) return
-      const ready = planes.filter(Boolean)
-      if (!ready.length) {
-        addEmptyFrame(mount)
-        tag(mount, index)
-        return
-      }
-      layoutPhotos(mount, plinth, ready)
-      tag(mount, index)
-    }
-
-    station.images.forEach((image, imageIndex) => {
-      loader.load(
-        image.src,
-        (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace
-          tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
-          owned.push(tex)
-          const aspect = tex.image.width / Math.max(1, tex.image.height)
-          planes[imageIndex] = { tex, aspect, matte: Boolean(image.matte) }
-          finish()
-        },
-        undefined,
-        () => finish(),
-      )
-    })
-  }
-
-  function layoutPhotos(mount, plinth, planes) {
-    const count = planes.length
-    const maxH = count > 1 ? 1.15 : 1.72
-    const maxW = count > 1 ? 1.2 : 2.35
-    const gap = 0.16
-    const sized = planes.map((plane) => {
-      let height = maxH
-      let width = height * plane.aspect
-      if (width > maxW) {
-        width = maxW
-        height = width / plane.aspect
-      }
-      return { ...plane, width, height }
-    })
-    const totalW = sized.reduce((sum, plane) => sum + plane.width, 0) + gap * (count - 1)
-    let cursor = -totalW / 2
-    const tallest = Math.max(...sized.map((plane) => plane.height))
-    const baseY = 0.64
-
-    sized.forEach((plane) => {
-      const holder = new THREE.Group()
-      const centerX = cursor + plane.width / 2
-      cursor += plane.width + gap
-      holder.position.set(centerX, baseY + plane.height / 2, 0.05)
-      if (plane.matte) {
-        const matte = new THREE.Mesh(
-          track(new THREE.PlaneGeometry(plane.width, plane.height)),
-          track(new THREE.MeshBasicMaterial({ color: 0xf3efe6 })),
-        )
-        matte.position.z = 0.01
-        holder.add(matte)
-      }
-      const photoMat = track(new THREE.MeshBasicMaterial({ map: plane.tex }))
-      const photo = new THREE.Mesh(track(new THREE.PlaneGeometry(plane.width, plane.height)), photoMat)
-      photo.position.z = 0.03
-      holder.add(photo)
-      addBorder(holder, plane.width, plane.height)
-      mount.add(holder)
-    })
-
-    const board = new THREE.Mesh(
-      track(new THREE.BoxGeometry(totalW + 0.28, tallest + 0.24, 0.05)),
-      boardMat,
-    )
-    board.position.set(0, baseY + tallest / 2, -0.02)
-    mount.add(board)
-    plinth.scale.x = Math.max(1, (totalW + 0.7) / 2.5)
-  }
-
   function applyProgress(value) {
     progress = Math.min(1, Math.max(0, value))
     const camPos = cameraCurve.getPointAt(progress)
-    const lookPos = lookCurve.getPointAt(Math.min(1, progress + 0.04))
-    const desktop = document.documentElement.classList.contains('desktop')
-    const shift = desktop ? 1.05 : 0
-    camera.position.set(camPos.x + shift * 0.3, camPos.y, camPos.z)
-    camera.lookAt(lookPos.x - shift, lookPos.y, lookPos.z)
+    const lookPos = lookCurve.getPointAt(Math.min(1, progress + 0.05))
+    camera.position.copy(camPos)
+    camera.lookAt(lookPos)
     const frame = lookCurve.getPointAt(progress)
-    spot.position.set(frame.x + 0.35, frame.y + 1.7, frame.z + 1.5)
-    spot.target.position.copy(frame)
+    sun.target.position.set(frame.x, 0, frame.z)
   }
 
   function resize() {
